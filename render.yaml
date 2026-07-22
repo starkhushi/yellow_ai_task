@@ -1,0 +1,36 @@
+# Render Blueprint — deploys the ML service + the API backend together.
+# The React frontend deploys separately on Vercel (see README).
+services:
+  - type: web
+    name: agenthub-ml
+    runtime: python
+    rootDir: ml
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: OPENAI_KEY
+        sync: false # set in the Render dashboard
+      - key: CHAT_MODEL
+        value: gpt-4o-mini
+
+  - type: web
+    name: agenthub-backend
+    runtime: node
+    rootDir: backend
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: MONGODB_URL
+        sync: false # MongoDB Atlas connection string
+      - key: DB_NAME
+        value: agenthub
+      - key: ACCESS_TOKEN_SECRET
+        generateValue: true
+      - key: ACCESS_TOKEN_EXPIRY
+        value: 7d
+      - key: ML_BASE_URL
+        sync: false # https URL of the agenthub-ml service
+      - key: FRONTEND_URL
+        sync: false # your Vercel URL
